@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Generator Nama Tamu — Undangan Rege &amp; Pasangan</title>
+<style>
+  :root{--sage:#7d8f74;--sage-deep:#55624e;--gold:#b9975b;--ink:#3d3a33;--muted:#8a8578;--bg:#f4f1e8;--card:#fffdf8;--line:#ddd6c4}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink);padding:20px 14px 60px}
+  .wrap{max-width:520px;margin:0 auto}
+  h1{font-size:21px;color:var(--sage-deep);text-align:center;margin-bottom:4px}
+  .sub{text-align:center;color:var(--muted);font-size:13px;margin-bottom:20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+  label{font-size:13px;font-weight:600;color:var(--sage-deep);display:block;margin-bottom:6px}
+  .hint{font-size:12px;color:var(--muted);margin-top:5px}
+  textarea,input[type=text]{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;font-family:inherit;background:#fff;color:var(--ink)}
+  textarea{resize:vertical}
+  .btn{display:inline-block;border:none;cursor:pointer;border-radius:999px;padding:11px 20px;font-size:14px;font-weight:600;background:var(--sage);color:#fff}
+  .btn.gold{background:var(--gold)}
+  .btn.ghost{background:transparent;color:var(--sage-deep);border:1px solid var(--sage)}
+  .btn.small{padding:8px 14px;font-size:13px}
+  .btn.wa{background:#25d366;color:#fff}
+  .center{text-align:center}
+  .guest{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:#fff}
+  .guest h3{font-size:15px;margin-bottom:4px}
+  .guest .link{font-size:12px;color:var(--sage-deep);word-break:break-all;margin-bottom:8px}
+  .guest pre{white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:13px;background:var(--bg);border-radius:8px;padding:10px;margin-bottom:10px;max-height:150px;overflow:auto}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  .empty{color:var(--muted);text-align:center;font-size:13px;padding:14px}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);opacity:0;pointer-events:none;background:var(--sage-deep);color:#fff;font-size:13px;padding:10px 20px;border-radius:999px;transition:.3s;z-index:9}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Generator Nama Tamu</h1>
+  <p class="sub">Undangan Digital — Rege &amp; Pasangan<br>Tulis nama tamu, buat link, salin, lalu kirim.</p>
+
+  <div class="card">
+    <label for="baseUrl">Alamat undangan (link dasar)</label>
+    <input type="text" id="baseUrl" value="https://rahmad-travel.github.io/undangan-pernikahan-online/azome.html">
+  </div>
+
+  <div class="card">
+    <label for="names">Daftar nama tamu</label>
+    <textarea id="names" rows="7" placeholder="Satu nama per baris, contoh:&#10;Bapak Ahmad sekeluarga&#10;Ibu Siti&#10;Keluarga Besar Budi"></textarea>
+    <p class="hint">Satu nama per baris. Boleh tempel daftar panjang sekaligus.</p>
+  </div>
+
+  <div class="card">
+    <label for="template">Contoh pesan pengantar (boleh diubah)</label>
+    <textarea id="template" rows="11">Assalamu'alaikum Warahmatullahi Wabarakatuh
+
+Kepada Yth. Bapak/Ibu/Saudara/i
+*{nama}*
+
+Dengan memohon rahmat dan ridha Allah SWT, kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada acara pernikahan kami:
+
+*Rege & Pasangan*
+Rabu, 30 Desember 2026
+Desa Teratak Buluh, Kec. Siak Hulu, Kab. Kampar
+
+Info lengkap & RSVP ada di undangan digital kami:
+{link}
+
+Merupakan suatu kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu. Terima kasih.
+
+Wassalamu'alaikum Warahmatullahi Wabarakatuh</textarea>
+    <p class="hint">Tulis {nama} untuk nama tamu dan {link} untuk link undangannya — nanti terisi otomatis.</p>
+  </div>
+
+  <div class="center" style="margin-bottom:16px">
+    <button class="btn gold" id="makeBtn" type="button">Buat Link Tamu</button>
+  </div>
+
+  <div class="card">
+    <label>Hasil — siap salin &amp; kirim</label>
+    <div id="results"><p class="empty">Belum ada. Isi daftar nama lalu tekan "Buat Link Tamu".</p></div>
+    <div class="center" id="copyAllWrap" style="display:none;margin-top:6px">
+      <button class="btn ghost small" id="copyAllBtn" type="button">Salin Semua Pesan</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast">Tersalin ✓</div>
+
+<script>
+(function(){
+  var LS='generator_tamu_rege_v1';
+  var namesEl=document.getElementById('names'), tplEl=document.getElementById('template'),
+      baseEl=document.getElementById('baseUrl'), resEl=document.getElementById('results'),
+      toast=document.getElementById('toast');
+  try{
+    var saved=JSON.parse(localStorage.getItem(LS)||'null');
+    if(saved){ if(saved.names) namesEl.value=saved.names; if(saved.tpl) tplEl.value=saved.tpl; if(saved.base) baseEl.value=saved.base; }
+  }catch(e){}
+  function save(){ try{ localStorage.setItem(LS, JSON.stringify({names:namesEl.value, tpl:tplEl.value, base:baseEl.value})); }catch(e){} }
+  [namesEl,tplEl,baseEl].forEach(function(el){ el.addEventListener('input', save); });
+
+  function showToast(msg){ toast.textContent=msg; toast.classList.add('show'); setTimeout(function(){toast.classList.remove('show');},1600); }
+  function copyText(text,msg){
+    function done(){ showToast(msg||'Tersalin ✓'); }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(function(){ fallback(); });
+    } else fallback();
+    function fallback(){
+      var ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); done(); }catch(e){ showToast('Gagal menyalin'); }
+      document.body.removeChild(ta);
+    }
+  }
+  function guestLink(name){
+    var base=(baseEl.value||'').trim().replace(/[#?].*$/,'');
+    return base + '?to=' + encodeURIComponent(name);
+  }
+  function guestMsg(name){
+    var link=guestLink(name);
+    return tplEl.value.split('{nama}').join(name).split('{link}').join(link);
+  }
+  var lastGuests=[];
+  document.getElementById('makeBtn').addEventListener('click', function(){
+    var names=namesEl.value.split('\n').map(function(x){return x.trim();}).filter(Boolean);
+    resEl.innerHTML='';
+    lastGuests=[];
+    if(!names.length){ resEl.innerHTML='<p class="empty">Daftar nama masih kosong.</p>'; document.getElementById('copyAllWrap').style.display='none'; return; }
+    names.forEach(function(name, i){
+      var link=guestLink(name), msg=guestMsg(name);
+      lastGuests.push({name:name, link:link, msg:msg});
+      var box=document.createElement('div'); box.className='guest';
+      var h=document.createElement('h3'); h.textContent=(i+1)+'. '+name;
+      var l=document.createElement('p'); l.className='link'; l.textContent=link;
+      var pre=document.createElement('pre'); pre.textContent=msg;
+      var row=document.createElement('div'); row.className='row';
+      var b1=document.createElement('button'); b1.className='btn small'; b1.textContent='Salin Pesan';
+      b1.addEventListener('click', function(){ copyText(msg,'Pesan untuk '+name+' tersalin ✓'); });
+      var b2=document.createElement('button'); b2.className='btn ghost small'; b2.textContent='Salin Link';
+      b2.addEventListener('click', function(){ copyText(link,'Link '+name+' tersalin ✓'); });
+      var b3=document.createElement('button'); b3.className='btn wa small'; b3.textContent='Kirim via WhatsApp';
+      b3.addEventListener('click', function(){ window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank'); });
+      row.appendChild(b1); row.appendChild(b2); row.appendChild(b3);
+      box.appendChild(h); box.appendChild(l); box.appendChild(pre); box.appendChild(row);
+      resEl.appendChild(box);
+    });
+    document.getElementById('copyAllWrap').style.display='block';
+    showToast(names.length+' tamu dibuat ✓');
+  });
+  document.getElementById('copyAllBtn').addEventListener('click', function(){
+    if(!lastGuests.length) return;
+    copyText(lastGuests.map(function(g){return g.msg;}).join('\n\n——————————\n\n'), 'Semua pesan tersalin ✓');
+  });
+})();
+</script>
+</body>
+</html>
