@@ -568,6 +568,8 @@
 </button>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
 (function(){
   "use strict";
@@ -734,19 +736,24 @@
     });
   });
 
-  /* Wishes (contoh awal + tersimpan di localStorage) */
+  /* Wishes — dibagikan ke semua tamu lewat Firebase Realtime Database
+     (path "wishes-rege") bila SDK & koneksi tersedia; bila tidak, kembali
+     ke perilaku semula: contoh awal + tersimpan di localStorage. */
   var WISH_KEY = "azome_wishes";
-  var wishes = [
+  var seedWishes = [
     { name: "Keluarga Besar Teratak Buluh", msg: "Barakallahu lakuma wa baraka 'alaikuma wa jama'a bainakuma fii khair. Semoga menjadi keluarga yang sakinah, mawaddah, warahmah." },
     { name: "Sahabat Seperjuangan", msg: "Selamat menempuh hidup baru, Rege & Pasangan! Lancar sampai hari H, langgeng sampai kakek-nenek." },
     { name: "Tetangga Baik Hati", msg: "Turut berbahagia atas pernikahannya. Semoga Allah SWT memberkahi rumah tangga kalian dengan rezeki dan keturunan yang saleh-salehah." }
   ];
+  var localWishes = seedWishes.slice();
   try {
     var savedWishes = JSON.parse(localStorage.getItem(WISH_KEY) || "null");
-    if (Array.isArray(savedWishes) && savedWishes.length) wishes = savedWishes;
+    if (Array.isArray(savedWishes) && savedWishes.length) localWishes = savedWishes;
   } catch (err) {}
+  var wishes = localWishes.slice();
   var wishList = document.getElementById("wishList");
   var wishCount = document.getElementById("wishCount");
+  function wishText(w){ return w.message != null ? w.message : (w.msg || ""); }
   function renderWishes(){
     wishList.innerHTML = "";
     wishes.forEach(function(w){
@@ -754,16 +761,54 @@
       item.className = "wish";
       var head = document.createElement("div"); head.className = "wish-head";
       var ava = document.createElement("div"); ava.className = "wish-ava"; ava.setAttribute("aria-hidden", "true");
-      ava.textContent = (w.name.trim().charAt(0) || "T").toUpperCase();
+      ava.textContent = ((w.name || "T").trim().charAt(0) || "T").toUpperCase();
       var nm = document.createElement("div"); nm.className = "wish-name"; nm.textContent = w.name;
       head.appendChild(ava); head.appendChild(nm);
-      var p = document.createElement("p"); p.textContent = w.msg;
+      var p = document.createElement("p"); p.textContent = wishText(w);
       item.appendChild(head); item.appendChild(p);
       wishList.appendChild(item);
     });
     wishCount.textContent = wishes.length + " Ucapan & Doa";
   }
   renderWishes();
+
+  /* Firebase (opsional): ucapan bersama untuk semua tamu.
+     Kegagalan memuat SDK / inisialisasi / koneksi dibiarkan diam-diam —
+     tampilan tetap memakai daftar lokal di atas. */
+  var wishesRef = null;
+  try {
+    if (window.firebase && typeof firebase.initializeApp === "function" && typeof firebase.database === "function"){
+      firebase.initializeApp({
+        apiKey: "AIzaSyAirigWKSA-3eJzlV2pNrXj9VrBn8o_ClY",
+        authDomain: "undangan-rege.firebaseapp.com",
+        databaseURL: "https://undangan-rege-default-rtdb.firebaseio.com",
+        projectId: "undangan-rege",
+        storageBucket: "undangan-rege.firebasestorage.app",
+        messagingSenderId: "245192050924",
+        appId: "1:245192050924:web:e194e6590516dfa8d17dc9"
+      });
+      wishesRef = firebase.database().ref("wishes-rege");
+      wishesRef.on("value", function(snap){
+        var val = snap.val();
+        if (!val){ wishes = seedWishes.slice(); renderWishes(); return; }
+        var arr = Object.keys(val).map(function(k){ return val[k]; })
+          .filter(function(w){ return w && w.name; });
+        arr.sort(function(a, b){ return (b.ts || 0) - (a.ts || 0); });
+        wishes = arr.length ? arr : seedWishes.slice();
+        renderWishes();
+      }, function(){ /* gagal membaca database: tetap tampilkan daftar lokal */ });
+    }
+  } catch (err) { wishesRef = null; }
+
+  function saveWishLocal(entry){
+    wishes.unshift({ name: entry.name, msg: entry.message });
+    try { localStorage.setItem(WISH_KEY, JSON.stringify(wishes)); } catch (err) {}
+    renderWishes();
+  }
+  function mirrorWishLocal(entry){
+    localWishes.unshift({ name: entry.name, msg: entry.message });
+    try { localStorage.setItem(WISH_KEY, JSON.stringify(localWishes)); } catch (err) {}
+  }
 
   var wishForm = document.getElementById("wishForm");
   var wishError = document.getElementById("wishError");
@@ -777,9 +822,27 @@
       return;
     }
     wishError.classList.remove("show");
-    wishes.unshift({ name: name, msg: msg });
-    try { localStorage.setItem(WISH_KEY, JSON.stringify(wishes)); } catch (err) {}
-    renderWishes();
+    /* Formulir ucapan tidak punya kolom kehadiran sendiri; nilai attendance
+       diambil dari status RSVP tersimpan (nilainya sama seperti opsi RSVP:
+       "Bersedia Hadir" / "Belum Bisa Hadir"), atau "" bila belum ada RSVP. */
+    var attendance = "";
+    try {
+      var savedRsvpForWish = JSON.parse(localStorage.getItem(RSVP_KEY) || "null");
+      if (savedRsvpForWish && savedRsvpForWish.status) attendance = savedRsvpForWish.status;
+    } catch (err) {}
+    var entry = { name: name, attendance: attendance, message: msg, ts: Date.now() };
+    var sent = false;
+    if (wishesRef){
+      try {
+        var pushResult = wishesRef.push(entry);
+        sent = true;
+        mirrorWishLocal(entry);
+        if (pushResult && typeof pushResult.then === "function"){
+          pushResult.then(function(){}, function(){ saveWishLocal(entry); });
+        }
+      } catch (err) { sent = false; }
+    }
+    if (!sent) saveWishLocal(entry);
     wishForm.reset();
     showToast("Ucapan & doa terkirim, terima kasih");
   });
