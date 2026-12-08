@@ -228,6 +228,9 @@
   .wish-ava{width:38px;height:38px;flex:none;border-radius:50%;background:var(--sage-pale);border:1px solid var(--gold-soft);
     display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:17px;color:var(--sage-deep)}
   .wish-name{font-weight:500;font-size:14.5px;color:var(--sage-deep)}
+  .wish-badge{flex:none;font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:999px}
+  .wish-badge.yes{background:#e4edda;color:#43523d;border:1px solid #b9c6ab}
+  .wish-badge.no{background:#f6e3dd;color:#a34a3a;border:1px solid #e2b8ac}
   .wish p{font-size:14px;color:var(--muted)}
   .wish-count{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-top:22px;font-weight:500}
 
@@ -535,6 +538,13 @@
           <input type="text" id="wishName" placeholder="Tulis nama Anda" autocomplete="name">
         </div>
         <div class="field">
+          <label>Konfirmasi Kehadiran</label>
+          <div class="radio-row">
+            <label><input type="radio" name="wishHadir" value="Hadir" checked> Hadir</label>
+            <label><input type="radio" name="wishHadir" value="Tidak Hadir"> Tidak Hadir</label>
+          </div>
+        </div>
+        <div class="field">
           <label for="wishMsg">Ucapan &amp; Doa</label>
           <textarea id="wishMsg" rows="3" placeholder="Barakallahu lakuma..."></textarea>
         </div>
@@ -562,7 +572,7 @@
 </main>
 
 <!-- 14. MUSIC -->
-<audio id="bgMusic" loop preload="none" src="musik-latar.mp3"></audio>
+<audio id="bgMusic" loop preload="none" src="/undangan-pernikahan-online/musik-latar.mp3"></audio>
 <button id="musicBtn" type="button" aria-label="Putar musik latar" aria-pressed="false">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg>
 </button>
@@ -754,6 +764,15 @@
   var wishList = document.getElementById("wishList");
   var wishCount = document.getElementById("wishCount");
   function wishText(w){ return w.message != null ? w.message : (w.msg || ""); }
+  /* Lencana kehadiran di samping nama: nilai baru "Hadir"/"Tidak Hadir";
+     nilai lama dari masa RSVP ("Bersedia Hadir"/"Belum Bisa Hadir") dipetakan
+     ke lencana yang sama; kosong/tidak dikenal = tanpa lencana. */
+  function wishBadge(w){
+    var a = (w.attendance || "").trim();
+    if (a === "Hadir" || a === "Bersedia Hadir") return { text: "Hadir", cls: "yes" };
+    if (a === "Tidak Hadir" || a === "Belum Bisa Hadir") return { text: "Tidak Hadir", cls: "no" };
+    return null;
+  }
   function renderWishes(){
     wishList.innerHTML = "";
     wishes.forEach(function(w){
@@ -764,6 +783,11 @@
       ava.textContent = ((w.name || "T").trim().charAt(0) || "T").toUpperCase();
       var nm = document.createElement("div"); nm.className = "wish-name"; nm.textContent = w.name;
       head.appendChild(ava); head.appendChild(nm);
+      var badge = wishBadge(w);
+      if (badge){
+        var bd = document.createElement("span"); bd.className = "wish-badge " + badge.cls; bd.textContent = badge.text;
+        head.appendChild(bd);
+      }
       var p = document.createElement("p"); p.textContent = wishText(w);
       item.appendChild(head); item.appendChild(p);
       wishList.appendChild(item);
@@ -801,12 +825,12 @@
   } catch (err) { wishesRef = null; }
 
   function saveWishLocal(entry){
-    wishes.unshift({ name: entry.name, msg: entry.message });
+    wishes.unshift({ name: entry.name, attendance: entry.attendance, msg: entry.message });
     try { localStorage.setItem(WISH_KEY, JSON.stringify(wishes)); } catch (err) {}
     renderWishes();
   }
   function mirrorWishLocal(entry){
-    localWishes.unshift({ name: entry.name, msg: entry.message });
+    localWishes.unshift({ name: entry.name, attendance: entry.attendance, msg: entry.message });
     try { localStorage.setItem(WISH_KEY, JSON.stringify(localWishes)); } catch (err) {}
   }
 
@@ -822,14 +846,10 @@
       return;
     }
     wishError.classList.remove("show");
-    /* Formulir ucapan tidak punya kolom kehadiran sendiri; nilai attendance
-       diambil dari status RSVP tersimpan (nilainya sama seperti opsi RSVP:
-       "Bersedia Hadir" / "Belum Bisa Hadir"), atau "" bila belum ada RSVP. */
-    var attendance = "";
-    try {
-      var savedRsvpForWish = JSON.parse(localStorage.getItem(RSVP_KEY) || "null");
-      if (savedRsvpForWish && savedRsvpForWish.status) attendance = savedRsvpForWish.status;
-    } catch (err) {}
+    /* Kehadiran dipilih langsung oleh tamu pada formulir ucapan
+       (radio "wishHadir": "Hadir" / "Tidak Hadir", bawaan "Hadir"). */
+    var wishAttEl = wishForm.querySelector('input[name="wishHadir"]:checked');
+    var attendance = wishAttEl ? wishAttEl.value : "Hadir";
     var entry = { name: name, attendance: attendance, message: msg, ts: Date.now() };
     var sent = false;
     if (wishesRef){
