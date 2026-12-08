@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Katalog TERLARIS — Sakinah Undangan</title>
+<meta name="description" content="Katalog TERLARIS Sakinah Undangan: tema undangan pernikahan digital paling laris & diminati. Klik untuk lihat demo, pesan via WhatsApp.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--teal:#1e4657;--gold:#b9975b;--gold-l:#e9c979;--ink:#33302a}
+  body{font-family:'Poppins',-apple-system,sans-serif;background:linear-gradient(170deg,#122c38,#1e4657 55%,#5f7263);color:var(--ink);min-height:100vh}
+  .wrap{max-width:1060px;margin:0 auto;padding:34px 16px 60px}
+  header{text-align:center;color:#fff}
+  header img{width:92px;height:92px;border-radius:50%;border:3px solid var(--gold-l);box-shadow:0 10px 26px rgba(0,0,0,.35)}
+  header h1{font-family:'Playfair Display',Georgia,serif;font-size:32px;margin-top:12px}
+  header p{font-size:14px;color:#dfe8dc;margin-top:6px;font-weight:300}
+  header p b{color:var(--gold-l)}
+  .search{max-width:520px;margin:22px auto 6px;display:flex;gap:8px}
+  .search input{flex:1;border:none;border-radius:999px;padding:13px 20px;font-size:14.5px;font-family:inherit;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:14px 0 24px}
+  .chip{border:1.5px solid rgba(255,255,255,.5);color:#fff;background:transparent;border-radius:999px;
+    padding:8px 17px;font-size:13px;cursor:pointer;font-family:inherit;font-weight:400}
+  .chip.on{background:var(--gold);border-color:var(--gold);color:#fff;font-weight:600}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+  .card{background:#fffdf8;border-radius:18px;overflow:hidden;box-shadow:0 12px 28px rgba(0,0,0,.25);display:flex;flex-direction:column}
+  .prev{height:270px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px;overflow:hidden}
+  .prev .frame{position:absolute;inset:11px;border:1.5px solid var(--ac);border-radius:8px;pointer-events:none;opacity:.85}
+  .prev .orn{font-size:22px;color:var(--ac)}
+  .prev .kick{font-size:9px;letter-spacing:3.5px;text-transform:uppercase;color:var(--mu);margin:8px 0 4px}
+  .prev .nm{font-size:30px;line-height:1.15;color:var(--pr)}
+  .prev .dt{font-size:11.5px;color:var(--mu);margin-top:7px;letter-spacing:1px}
+  .prev .guest{font-size:10.5px;color:var(--mu);margin-top:14px;line-height:1.6}
+  .prev .open{margin-top:9px;font-size:11px;font-weight:600;background:var(--pr);color:#fff;padding:7px 16px;border-radius:999px}
+  .meta{padding:14px 16px 16px;display:flex;flex-direction:column;gap:9px;flex:1}
+  .meta h3{font-size:15.5px;color:var(--teal);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .tier{font-size:10px;font-weight:700;letter-spacing:1px;padding:3px 9px;border-radius:999px;text-transform:uppercase}
+  .tier.basic{background:#e7efe2;color:#47603d}.tier.premium{background:#f6ead0;color:#8a6d1f}
+  .meta p{font-size:12.5px;color:#7a756a;font-weight:300}
+  .acts{display:flex;gap:8px;margin-top:auto}
+  .acts a{flex:1;text-align:center;text-decoration:none;font-size:13px;font-weight:600;padding:10px 0;border-radius:999px}
+  .demo{background:var(--teal);color:#fff}
+  .pesan{background:#22b358;color:#fff;flex:0 0 44%}
+  .count{text-align:center;color:#cfdccf;font-size:13px;margin:20px 0 4px}
+  footer{text-align:center;color:#b9c8b9;font-size:12px;margin-top:26px;line-height:1.8}
+  footer a{color:var(--gold-l);text-decoration:none}
+  .empty{display:none;text-align:center;color:#fff;font-size:15px;padding:34px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="../logo-sakinah.jpg" alt="Logo Sakinah Undangan">
+    <h1>🔥 Katalog TERLARIS</h1>
+    <p>Tema paling laris &amp; paling diminati di Sakinah Undangan — klik <b>Lihat Demo</b> untuk membuka contoh undangannya.<br>Basic <b>Rp49rb</b> • Premium <b>Rp99rb</b> • Eksklusif <b>Rp149rb</b></p>
+    <div style="max-width:520px;margin:16px auto 0"><a href="../katalog/" style="display:block;text-align:center;background:rgba(255,255,255,.14);color:#fff;font-weight:700;border-radius:999px;padding:13px 18px;text-decoration:none;border:1px solid rgba(255,255,255,.35)">🎨 Lihat Katalog Lengkap (31 Tema) ›</a></div>
+    <div class="search"><input id="q" type="search" placeholder="🔍 Cari tema… misalnya: jawa, gold, floral, islami"></div>
+    <div class="chips" id="chips">
+      <button class="chip on" data-f="semua">Semua</button>
+      <button class="chip" data-f="Basic">Basic</button>
+      <button class="chip" data-f="Premium">Premium</button>
+      <button class="chip" data-f="adat">Adat</button>
+      <button class="chip" data-f="islami">Islami</button>
+      <button class="chip" data-f="luxury">Luxury</button>
+      <button class="chip" data-f="floral">Floral &amp; Watercolor</button>
+      <button class="chip" data-f="minimalis">Minimalis &amp; Vintage</button>
+    </div>
+  </header>
+
+  <div class="grid" id="grid"></div>
+  <p class="empty" id="empty">Tema tidak ditemukan — coba kata kunci lain, atau tanya admin, tema custom bisa dibuatkan. 💬</p>
+  <p class="count" id="count"></p>
+
+  <footer>
+    © 2026 <b>Sakinah Undangan</b> — Jasa Undangan Pernikahan Digital, Pekanbaru • <a href="../link/">sakinahundangan.web.id</a><br>
+    Tidak menemukan tema impianmu? <a href="https://wa.me/6285874093765?text=Assalamu%27alaikum%2C%20saya%20mau%20tanya%20tema%20custom%20untuk%20undangan%20digital.">Chat admin — tema custom bisa dibuatkan</a>
+  </footer>
+</div>
+
+<script>
+const WA='6285874093765';
+const THEMES=[
+{slug:"pelaminan-emas",name:"3D Luxury — Pelaminan Emas",tier:"Premium",cat:"luxury",bg:"#2c060f",pr:"#f0d488",ac:"#c9a227",mu:"#d9a0a8",orn:"👑",couple:"Rahmad & Elva",date:"17 April 2027",font:"script",demo:"../pelaminan-emas/",img:"../pelaminan-emas/scene-palace.jpg",desc:"Tema TERLARIS: undangan 3D mewah — gambar istana diklik, tirai terbelah terbuka, nama mempelai timbul 3D, musik, galeri, amplop digital & ucapan online."}
+{slug:"rumah-gadang",name:"Rumah Gadang Emas",tier:"Premium",cat:"adat",bg:"#f5efe2",pr:"#6e1423",ac:"#c9a227",mu:"#8a6d5a",orn:"✨",couple:"Rahmad & Elva",date:"17 April 2027",font:"serif",demo:"../rumah-gadang/",img:"../rumah-gadang/scene-minang.jpg",desc:"Tema TERLARIS: undangan adat Minang mewah — Rumah Gadang berkabut pagi, kabut mengalir, daun-daun berjatuhan, nama timbul 3D, musik, galeri, amplop digital & ucapan online."}
+];
+const grid=document.getElementById('grid');
+function fontFam(f){return f==='script'?"'Great Vibes',cursive":f==='sans'?"'Poppins',sans-serif":"'Playfair Display',Georgia,serif"}
+function card(t){
+  const demo=t.demo||('../tema/?tema='+t.slug);
+  const wa='https://wa.me/'+WA+'?text='+encodeURIComponent('Assalamu\'alaikum, saya mau pesan undangan digital tema "'+t.name+'" ('+t.tier+') dari Sakinah Undangan.');
+  return '<article class="card" data-name="'+t.name.toLowerCase()+'" data-tier="'+t.tier+'" data-cat="'+t.cat+'">'
+  +'<div class="prev" style="'+(t.img?'background:linear-gradient(rgba(46,7,17,.55),rgba(46,7,17,.55)),url('+t.img+') center/cover;--pr:#ffffff;--ac:#e9c979;--mu:#f3e3c0':'background:'+t.bg+';--pr:'+t.pr+';--ac:'+t.ac+';--mu:'+t.mu)+'">'
+  +'<div class="frame"></div><div class="orn">'+t.orn+'</div>'
+  +'<p class="kick">The Wedding Of</p>'
+  +'<p class="nm" style="font-family:'+fontFam(t.font)+'">'+t.couple+'</p>'
+  +'<p class="dt">'+t.date+'</p>'
+  +'<p class="guest">Kepada Yth.<br>Bapak/Ibu/Saudara/i<br><b>Tamu Undangan</b></p>'
+  +'<span class="open">✉️ Buka Undangan</span></div>'
+  +'<div class="meta"><h3>'+t.name+' <span class="tier '+t.tier.toLowerCase()+'">'+t.tier+'</span></h3>'
+  +'<p>'+t.desc+'</p>'
+  +'<div class="acts"><a class="demo" href="'+demo+'">👀 Lihat Demo</a>'
+  +'<a class="pesan" href="'+wa+'" target="_blank" rel="noopener">💬 Pesan</a></div></div></article>';
+}
+grid.innerHTML=THEMES.map(card).join('');
+const cards=[...grid.children];
+const count=document.getElementById('count'), empty=document.getElementById('empty');
+let activeF='semua';
+function apply(){
+  const qv=document.getElementById('q').value.trim().toLowerCase(); let shown=0;
+  cards.forEach(c=>{ const okF=activeF==='semua'||c.dataset.tier===activeF||c.dataset.cat.includes(activeF);
+    const okQ=!qv||c.dataset.name.includes(qv);
+    const ok=okF&&okQ; c.style.display=ok?'':'none'; if(ok)shown++; });
+  count.textContent='Menampilkan '+shown+' dari '+THEMES.length+' tema';
+  empty.style.display=shown?'none':'block';
+}
+document.getElementById('q').addEventListener('input',apply);
+document.getElementById('chips').addEventListener('click',e=>{ const b=e.target.closest('.chip'); if(!b)return;
+  document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+  activeF=b.dataset.f; apply(); });
+apply();
+</script>
+</body>
+</html>
